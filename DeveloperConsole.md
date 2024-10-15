@@ -50,9 +50,13 @@ API キーは大切な情報であるため、取り扱いに注意してくだ�
 
 ## 次のステップ
 
-各種開発言語ごとに、YYAPIs を利用するための サンプルコードを提供しています。
+呼び出しサービスごとのドキュメント:
 
-以下のリンクを参照してください。
+- [音声認識サービス](RecognizeStream)
+- [翻訳サービス](Translate)
+- [音響分類サービス()](ClassifyStream)
+
+各種開発言語ごとの YYAPIs を利用するための サンプルコード集:
 
 - [Android](https://github.com/YYSystem/yyapis-android)
 - [C++](https://github.com/YYSystem/yyapis-cpp)
