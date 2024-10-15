@@ -204,7 +204,7 @@ StreamResponse {
 
 読み辞書を使う場合:
 
-```json
+```javascript
 {
   "word": "bananas", // 辞書適用後の単語を指定
   "reading": "ばなな", // 辞書が適用される読みを指定
@@ -215,7 +215,7 @@ StreamResponse {
 
 文字列置換辞書を使う場合:
 
-```json
+```javascript
 {
   "word": "ブドウ", // 辞書適用後の単語を指定
   "reading": "[葡萄]", // 辞書が適用されるパターンを指定。[] で囲む
@@ -226,7 +226,7 @@ StreamResponse {
 
 正規表現置換辞書を使う場合:
 
-```json
+```javascript
 {
   "word": "[パイナップル]", // 辞書適用後の単語を指定。[]で囲む
   "reading": "(ファ|サ)インアップル", // 辞書が適用されるパターンを指定。[] で囲む
@@ -237,7 +237,7 @@ StreamResponse {
 
 正規表現検索置換辞書を使う場合:
 
-```json
+```javascript
 {
   "word": "{林檎}", // 辞書適用後の単語を指定。{}で囲む
   "reading": "[(?<=漢字の)リンゴ]>[りんご]", // 辞書が適用されるパターンと検索語を指定。[pattern]>[search_word] の形式で指定。
