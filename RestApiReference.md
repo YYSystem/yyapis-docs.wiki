@@ -100,10 +100,10 @@ JSON format
 }
 ```
 
-| Field            | Type                 | Description                                                                         |
-| ---------------- | -------------------- | ----------------------------------------------------------------------------------- |
-| detectedLanguage | string               | 自動判別された言語コード。 リクエスト Body で `from` が渡されなかった時に存在する。 |
-| translations[]   | object (Translation) | 翻訳結果の配列。                                                                    |
+| Field            | Type                                      | Description                                                                         |
+| ---------------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| detectedLanguage | string                                    | 自動判別された言語コード。 リクエスト Body で `from` が渡されなかった時に存在する。 |
+| translations[]   | object ([Translation](#type-translation)) | 翻訳結果の配列。                                                                    |
 
 <a id="type-translation"></a>
 
