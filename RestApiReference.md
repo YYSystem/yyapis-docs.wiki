@@ -47,7 +47,7 @@ https://api-grpc.yysystem2021.com/v1/translation/translate
 
 JSON format
 
-```json
+```javascript
 {
   “api-key”: string
 }
@@ -63,7 +63,7 @@ JSON format
 
 JSON format
 
-```json
+```javascript
 {
   “texts”: [string],
   “to”: [string],
@@ -93,7 +93,7 @@ JSON format
 
 JSON format
 
-```json
+```javascript
 {
   “detectedLanguage”: string,
   “translations”: [{ object (Translation) }]
@@ -111,7 +111,7 @@ JSON format
 
 JSON format
 
-```json
+```javascript
 {
   “to”: string,
   “text”: string
