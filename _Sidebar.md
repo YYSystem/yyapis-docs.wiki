@@ -3,4 +3,5 @@
 - [音声認識サービス](RecognizeStream)
 - [翻訳サービス](Translate)
 - [音響サービス](ClassifyStream)
-- [API リファレンス](ApiReference)
+- [API リファレンス (gRPC)](ApiReference)
+- [API リファレンス (REST)](RestApiReference)

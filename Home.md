@@ -6,7 +6,8 @@
 - [音声認識サービス](RecognizeStream) - リアルタイム音声認識サービスの設定について
 - [音響分類サービス](ClassifyStream) - リアルタイム音響分類サービスの設定について
 - [翻訳サービス](Translate) - 翻訳サービス(REST)の呼び出しについて
-- [API リファレンス](ApiReference) - proto ファイルの仕様について
+- [API リファレンス (gRPC)](ApiReference) - proto ファイルの仕様について
+- [API リファレンス (REST)](RestApiReference) - REST API の仕様について
 
 - クイックスタート集 - YYAPIs を利用するためのクイックスタートガイド
   - [Android](https://github.com/YYSystem/yyapis-android)

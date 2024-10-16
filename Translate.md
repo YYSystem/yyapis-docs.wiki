@@ -1,3 +1,3 @@
-# 翻訳サービスについて
+# テキスト翻訳サービス（REST）について
 
-（準備中）
+- [RestApiReference の Translate メソッド参照](RestApiReference.md#メソッド-translate)
