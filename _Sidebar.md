@@ -1,4 +1,4 @@
-- [ホーム](Home)
+- [トップページ](Home)
 - [開発者コンソール](DeveloperConsole)
 - [音声認識サービス](RecognizeStream)
 - [翻訳サービス](Translate)
