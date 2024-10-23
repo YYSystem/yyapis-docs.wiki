@@ -307,4 +307,5 @@ StreamRequest {
 
 ## 6. その他参考
 
-- [API リファレンス](ApiReference.md)
+- [クイックスタート](QuickStart)
+- [API リファレンス](ApiReference)

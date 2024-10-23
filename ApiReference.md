@@ -7,8 +7,6 @@
     - [ClassifyStreamRequest](#yysystem-audioclassification-ClassifyStreamRequest)
     - [ClassifyStreamResponse](#yysystem-audioclassification-ClassifyStreamResponse)
     - [Config](#yysystem-audioclassification-Config)
-    - [CreateCustomModelRequest](#yysystem-audioclassification-CreateCustomModelRequest)
-    - [CreateCustomModelResponse](#yysystem-audioclassification-CreateCustomModelResponse)
     - [Result](#yysystem-audioclassification-Result)
     - [StreamingConfig](#yysystem-audioclassification-StreamingConfig)
   
@@ -47,13 +45,13 @@
 <a name="yysystem-audioclassification-ClassifyStreamRequest"></a>
 
 ### ClassifyStreamRequest
-
+音響分類サーバへのリクエスト
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| streaming_config | [StreamingConfig](#yysystem-audioclassification-StreamingConfig) |  |  |
-| audiobytes | [bytes](#bytes) |  |  |
+| streaming_config | [StreamingConfig](#yysystem-audioclassification-StreamingConfig) |  | リクエストの設定 |
+| audiobytes | [bytes](#bytes) |  | 音声バッファデータ 音声の長さの推奨値: 100[ms] |
 
 
 
@@ -68,10 +66,10 @@
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| custom_results | [Result](#yysystem-audioclassification-Result) | repeated |  |
-| default_results | [Result](#yysystem-audioclassification-Result) | repeated |  |
-| duration | [int32](#int32) |  |  |
-| session_id | [string](#string) |  |  |
+| custom_results | [Result](#yysystem-audioclassification-Result) | repeated | カスタム音響分類モデルの結果 |
+| default_results | [Result](#yysystem-audioclassification-Result) | repeated | デフォルト音響分類モデルの結果 |
+| duration | [int32](#int32) |  | 判定の間隔（秒） 未実装 |
+| session_id | [string](#string) |  | セッションID |
 
 
 
@@ -81,37 +79,12 @@
 <a name="yysystem-audioclassification-Config"></a>
 
 ### Config
-
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| top_n | [int32](#int32) |  |  |
-
-
-
-
-
-
-<a name="yysystem-audioclassification-CreateCustomModelRequest"></a>
-
-### CreateCustomModelRequest
-
+音響分類モデルの結果の設定
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| model_id | [string](#string) |  |  |
-
-
-
-
-
-
-<a name="yysystem-audioclassification-CreateCustomModelResponse"></a>
-
-### CreateCustomModelResponse
-
+| top_n | [int32](#int32) |  | 取得結果の件数を指定 |
 
 
 
@@ -121,14 +94,14 @@
 <a name="yysystem-audioclassification-Result"></a>
 
 ### Result
-
+分類結果
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| class_name | [string](#string) |  |  |
-| confidence | [float](#float) |  |  |
-| class_id | [int32](#int32) |  |  |
+| class_name | [string](#string) |  | クラス名 |
+| confidence | [float](#float) |  | そのクラスと判定した確率 |
+| class_id | [int32](#int32) |  | クラスに割り当てられているID |
 
 
 
@@ -138,16 +111,16 @@
 <a name="yysystem-audioclassification-StreamingConfig"></a>
 
 ### StreamingConfig
-
+カスタム音響モデルのレスポンス
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| custom_config | [Config](#yysystem-audioclassification-Config) |  |  |
-| default_config | [Config](#yysystem-audioclassification-Config) |  |  |
-| use_default_results | [bool](#bool) |  |  |
-| user_id | [string](#string) |  |  |
-| endpoint_id | [string](#string) |  |  |
+| custom_config | [Config](#yysystem-audioclassification-Config) |  | カスタム音響分類モデルの結果の設定 |
+| default_config | [Config](#yysystem-audioclassification-Config) |  | デフォルト音響分類モデルの結果の設定 |
+| use_default_results | [bool](#bool) |  | カスタム音響分類モデルに加えて、デフォルト音響分類モデルの結果も利用するかどうか デフォルト値: false true: 利用する false: 利用しない |
+| user_id | [string](#string) |  | ユーザID |
+| endpoint_id | [string](#string) |  | エンドポイントID |
 
 
 
@@ -163,12 +136,11 @@
 <a name="yysystem-audioclassification-YYAudioClassification"></a>
 
 ### YYAudioClassification
-
+音響分類サービス
 
 | Method Name | Request Type | Response Type | Description |
 | ----------- | ------------ | ------------- | ------------|
-| CreateCustomModel | [CreateCustomModelRequest](#yysystem-audioclassification-CreateCustomModelRequest) | [CreateCustomModelResponse](#yysystem-audioclassification-CreateCustomModelResponse) |  |
-| ClassifyStream | [ClassifyStreamRequest](#yysystem-audioclassification-ClassifyStreamRequest) stream | [ClassifyStreamResponse](#yysystem-audioclassification-ClassifyStreamResponse) stream |  |
+| ClassifyStream | [ClassifyStreamRequest](#yysystem-audioclassification-ClassifyStreamRequest) stream | [ClassifyStreamResponse](#yysystem-audioclassification-ClassifyStreamResponse) stream | 双方向ストリーミング音響分類 |
 
  
 
@@ -226,9 +198,7 @@
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | value | [string](#string) |  | フレーズの値 例: &#34;医道&#34; |
-| boost | [float](#float) |  | ブースト値 未実装
-
-Overrides the boost set at the SpeechContext level. |
+| boost | [float](#float) |  | ブースト値 未実装 |
 
 
 
@@ -454,11 +424,11 @@ RecognizeStreamの設定値
 <a name="yysystem-YYSpeech"></a>
 
 ### YYSpeech
-
+音声認識サービス
 
 | Method Name | Request Type | Response Type | Description |
 | ----------- | ------------ | ------------- | ------------|
-| RecognizeStream | [StreamRequest](#yysystem-StreamRequest) stream | [StreamResponse](#yysystem-StreamResponse) stream |  |
+| RecognizeStream | [StreamRequest](#yysystem-StreamRequest) stream | [StreamResponse](#yysystem-StreamResponse) stream | 双方向ストリーミング音声認識 |
 
  
 
