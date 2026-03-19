@@ -119,7 +119,7 @@
 | custom_config | [Config](#yysystem-audioclassification-Config) |  | カスタム音響分類モデルの結果の設定 |
 | default_config | [Config](#yysystem-audioclassification-Config) |  | デフォルト音響分類モデルの結果の設定 |
 | use_default_results | [bool](#bool) |  | カスタム音響分類モデルに加えて、デフォルト音響分類モデルの結果も利用するかどうか デフォルト値: false true: 利用する false: 利用しない |
-| user_id | [string](#string) |  | ユーザID |
+| user_id | [string](#string) |  | ユーザID 未実装 |
 | endpoint_id | [string](#string) |  | エンドポイントID |
 
 
@@ -198,7 +198,7 @@
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | value | [string](#string) |  | フレーズの値 例: &#34;医道&#34; |
-| boost | [float](#float) |  | ブースト値 未実装 |
+| boost | [float](#float) |  | [not implemented] ブースト値 |
 
 
 
@@ -214,7 +214,7 @@
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | phrases | [Phrase](#yysystem-Phrase) | repeated | フレーズリスト 優先的に表示したい語句（フレーズ）のリスト |
-| boost | [float](#float) |  | ブースト値 未実装 |
+| boost | [float](#float) |  | [not implemented] ブースト値 |
 
 
 
@@ -224,7 +224,7 @@
 <a name="yysystem-RubyInfo"></a>
 
 ### RubyInfo
-ルビ情報 未実装
+[not implemented] ルビ情報
 
 
 | Field | Type | Label | Description |
@@ -244,7 +244,7 @@
 <a name="yysystem-ShortenTextsDetails"></a>
 
 ### ShortenTextsDetails
-短縮テキスト詳細
+[deprecated] 短縮テキスト詳細
 
 
 | Field | Type | Label | Description |
@@ -276,7 +276,7 @@
 <a name="yysystem-StreamRequest"></a>
 
 ### StreamRequest
-RecognizeStreaamのリクエストデータ
+RecognizeStreamのリクエストデータ
 
 音声バッファデータ
 gRPC通信接続時のmetadata、
@@ -297,16 +297,17 @@ gRPC通信接続時のmetadata、
 <a name="yysystem-StreamResponse"></a>
 
 ### StreamResponse
-RecognizeStreaのレスポンスデータ
+RecognizeStreamのレスポンスデータ
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| error | [Status](#yysystem-Status) |  | エラー情報 廃止予定 |
+| error | [Status](#yysystem-Status) |  | エラー情報 |
 | result | [StreamResult](#yysystem-StreamResult) |  | 音声認識結果 |
-| streaming_config | [StreamingConfig](#yysystem-StreamingConfig) |  | ストリーミング設定値 廃止予定 |
+| streaming_config | [StreamingConfig](#yysystem-StreamingConfig) |  | [deprecated] ストリーミング設定値 |
 | request_id | [string](#string) |  | リクエストID gRPC接続時に生成されるユニークなID |
 | event_type | [YYSpeechEventType](#yysystem-YYSpeechEventType) |  | イベントタイプ |
+| result_id | [string](#string) |  | 音声認識結果のID 最終結果ごとに更新されるユニークなID |
 
 
 
@@ -325,11 +326,11 @@ RecognizeStreaのレスポンスデータ
 | transcript | [string](#string) |  | 文字起こし結果 |
 | words | [WordInfo](#yysystem-WordInfo) | repeated | 単語情報 |
 | translations | [TranslationResult](#yysystem-TranslationResult) | repeated | 翻訳結果 |
-| rubies | [RubyInfo](#yysystem-RubyInfo) | repeated | ルビの情報 未実装 |
-| result_id | [string](#string) |  | 結果のID 途中結果と最終結果を紐づけるID |
+| rubies | [RubyInfo](#yysystem-RubyInfo) | repeated | [not implemented] ルビの情報 |
+| result_id | [string](#string) |  | [deprecated] 結果のID 途中結果と最終結果を紐づけるID |
 | speaker_id | [string](#string) |  | 話者ID model = 11 の時のみ有効 例: Unknown, Guest-1, Guest-2, ... |
 | detected_language_code | [int32](#int32) |  | 自動言語検出で識別された言語コード |
-| shorten_texts_details | [ShortenTextsDetails](#yysystem-ShortenTextsDetails) |  | 短文切り出しの詳細 YYSpeechEventTypeがTEXT_SHORTENEDの場合のみ使用 |
+| shorten_texts_details | [ShortenTextsDetails](#yysystem-ShortenTextsDetails) |  | [deprecated] 短文切り出しの詳細 YYSpeechEventTypeがTEXT_SHORTENEDの場合のみ使用 |
 
 
 
@@ -344,21 +345,23 @@ RecognizeStreamの設定値
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| encoding | [string](#string) |  | 音声データのエンコード デフォルト値: LINEAR16 LINEAR16: 16ビットリニアPCM |
-| sample_rate_hertz | [int32](#int32) |  | 音声データのサンプリングレート デフォルト直: 16000 |
-| language_code | [int32](#int32) |  | 言語コード デフォルト値: 4 language_codeの項を参照 |
-| enable_word | [bool](#bool) |  | 最終結果のレスポンスデータに単語情報を含める設定 デフォルト値: false true：最終結果に単語情報を含める false：最終結果に単語情報を含めない |
-| model | [int32](#int32) |  | 音声認識モデル 10: 最新モデル 11: 会話モデル 1: 旧モデル |
-| enable_interim_results | [bool](#bool) |  | 音声認識の途中結果を返す設定 デフォルト値: false true：途中結果を返す false：途中結果を返さない |
-| translate_to | [string](#string) | repeated | 翻訳言語 デフォルト値: [] 空配列 |
-| enable_ruby | [bool](#bool) |  | 未実装 レスポンスデータにルビ情報を含める設定 デフォルト値: false true：最終結果にルビ情報を含める false：最終結果にルビ情報を含めない |
-| audio_channel_count | [int32](#int32) |  | 音声データのチャンネル数 デフォルト値: 1 |
-| segmentation_silence_timeout_ms | [int32](#int32) |  | 最終けかを返す前の無音区間[ms] デフォルト値: 500 設定範囲: 100 - 2500 model = 10, 11 の時のみ有効 |
+| encoding | [string](#string) | optional | 音声データのエンコード デフォルト値: LINEAR16 LINEAR16: 16ビットリニアPCM |
+| sample_rate_hertz | [int32](#int32) | optional | 音声データのサンプリングレート デフォルト直: 16000 |
+| language_code | [int32](#int32) | optional | 言語コード デフォルト値: 4 language_codeの項を参照 |
+| enable_word | [bool](#bool) | optional | 最終結果のレスポンスデータに単語情報を含める設定 デフォルト値: false true：最終結果に単語情報を含める false：最終結果に単語情報を含めない |
+| model | [int32](#int32) | optional | 音声認識モデル 10: 最新モデル 11: 会話モデル 1: 旧モデル |
+| enable_interim_results | [bool](#bool) | optional | 音声認識の途中結果を返す設定 デフォルト値: false true：途中結果を返す false：途中結果を返さない |
+| translate_to | [string](#string) | repeated | [not implemented] 翻訳言語 デフォルト値: [] 空配列 |
+| enable_ruby | [bool](#bool) | optional | [not implemented] レスポンスデータにルビ情報を含める設定 デフォルト値: false true：最終結果にルビ情報を含める false：最終結果にルビ情報を含めない |
+| audio_channel_count | [int32](#int32) | optional | 音声データのチャンネル数 デフォルト値: 1 |
+| segmentation_silence_timeout_ms | [int32](#int32) | optional | 最終けかを返す前の無音区間[ms] デフォルト値: 500 設定範囲: 100 - 2500 model = 10, 11 の時のみ有効 |
 | dictionary_contexts | [DictionaryContext](#yysystem-DictionaryContext) | repeated | セッション辞書リスト デフォルト値: [] 空配列 |
 | phrase_contexts | [PhraseContext](#yysystem-PhraseContext) | repeated | 優先語句リスト [] 空配列 |
 | auto_detect_language_codes | [int32](#int32) | repeated | 自動言語検出 デフォルト値: なし model = 10, 11 の時のみ有効 例: 英語と日本語が話される可能性があるとき [1, 4] |
-| enable_translation | [bool](#bool) |  | 最終結果に翻訳結果を含める デフォルト値: false true：最終結果に翻訳結果を含める false：最終結果に翻訳結果を含めない |
-| shorten_texts | [bool](#bool) |  | 短文切り出し model = 10, 11 の時のみ有効 language_code = 4 の時のみ有効 デフォルト: false true：短文切り出しする false: 短文切り出ししない |
+| enable_translation | [bool](#bool) | optional | [not implemented] 翻訳のレスポンスを有効にする デフォルト値: true true：最終結果に翻訳結果を含める false：最終結果に翻訳結果を含めない translate_toが設定されている場合のみ機能する 翻訳結果のレスポンスは |
+| shorten_texts | [bool](#bool) | optional | [deprecated] 短文切り出し model = 10, 11 の時のみ有効 language_code = 4 の時のみ有効 デフォルト: false true：短文切り出しする false: 短文切り出ししない |
+| revise_texts | [bool](#bool) | optional | テキスト修正のレスポンスを有効にする デフォルト値: false true：テキスト修正を有効にする false：テキスト修正を無効にする |
+| enable_auto_detect_language | [bool](#bool) | optional | 自動言語識別を有効にする auto_detect_language_codesが設定されている場合のみ機能する デフォルト値: true true：自動言語識別を有効にする false：自動言語識別を無効にする model = 10, 11 の時のみ有効 |
 
 
 
@@ -411,9 +414,11 @@ RecognizeStreamの設定値
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 | UNKNOWN | 0 | プロトファイルのバージョンの不一致がある場合に返されることがある |
-| ERROR | 1 | エラー |
-| SPEECH_RECOGNIZED | 2 | 音声認識結果 |
-| TEXT_SHORTENED | 3 | 短文切り出し結果 |
+| ERROR | 1 | セッション継続可能なエラーレスポンス |
+| SPEECH_RECOGNIZED | 2 | 音声認識結果のレスポンス |
+| TEXT_SHORTENED | 3 | [deprecated] 短文切り出し結果 |
+| TEXT_REVISED | 4 | テキスト修正結果 |
+| TEXT_TRANSLATED | 5 | 翻訳結果 |
 
 
  

@@ -40,8 +40,12 @@ gRPC 双方向ストリーミング通信のリアルタイム音声認識サー
 | 27  | 🇰🇭 クメール語（カンボジア）       | \*1                    |
 | 28  | 🇭🇰 広東語（香港）                 | \*1                    |
 | 29  | 🇫🇮 フィンランド語（フィンランド） |                        |
+| 30  | 🇨🇿 チェコ語（チェコ）             |                      |
+| 31  | 🇩🇰 デンマーク語（デンマーク）     |                        |
+| 32  | 🇷🇺 ロシア語（ロシア）             |                        |
+| 33  | 🇦🇪 アラビア語（アラブ首長国連邦） |                        |
 
-\*1 model: 1 (latest_long)と model: 2 (phone_call) では 使えない。
+\*1 model: 1 (latest_long) では 使えない。
 
 ## 2. 翻訳対応言語一覧
 
@@ -76,10 +80,13 @@ gRPC 双方向ストリーミング通信のリアルタイム音声認識サー
 | km    | クメール語 Khmer                             |
 | yue   | 広東語 Cantonese                             |
 | fi    | フィンランド語 Finnish                       |
+| cs    | チェコ語 Czech                                    |
+| da    | デンマーク語 Danish                               |
+| ru    | ロシア語 Russian                                  |
+| ar    | アラビア語 Arabic                                 |
 
 ## 3. 音声認識結果の例
 
-enable_word: true の場合:
 
 ```javascript
 StreamResponse {
@@ -87,49 +94,7 @@ StreamResponse {
   result: StreamResult {
 		result_id: "3a400b9e-d84e-42c9-9a07-1b3d87cf92ad"
     transcript: "音声認識のテストをしています。",
-    is_final: true,
-    words: [
-      {
-          word: "音声",
-          reading: "おんじょう,おんせい",
-      },
-      {
-          word: "認識",
-          reading: "にんしき",
-      },
-      {
-          word: "の",
-          reading: "の",
-      },
-      {
-          word: "テスト",
-          reading: "てすと",
-      },
-      {
-          word: "を",
-          reading: "お,を",
-      },
-      {
-          word: "し",
-          reading: "し",
-      },
-      {
-          word: "て",
-          reading: "て",
-      },
-      {
-          word: "い",
-          reading: "い",
-      },
-      {
-          word: "ます",
-          reading: "ます",
-      },
-      {
-          word: "。",
-          reading: "。",
-      }
-    ]
+    is_final: true
   }
 }
 ```
@@ -305,7 +270,84 @@ StreamRequest {
 }
 ```
 
-## 6. その他参考
+## 6. テキスト修正
+
+音声認識結果のテキストを自動修正する機能を利用することができます。
+
+### 6.1. 前提
+
+- RecognizeStream は双方向ストリームです。クライアントは `StreamRequest` を送信し、サーバーは `StreamResponse` を返します。
+- 最初のメッセージで `streaming_config` を送り、続くメッセージで `audiobytes`（音声データ）を送る運用が一般的です。
+- テキスト修正の結果は、音声認識結果（`event_type: SPEECH_RECOGNIZED`）の後に、別の `StreamResponse` として届きます。
+
+### 6.2. 概要
+
+音声認識結果を校正し、`event_type: TEXT_REVISED` で修正後のテキストを返します。
+
+### 6.3. リクエスト方法
+
+`StreamingConfig` に次を指定します。
+
+| フィールド | 型 | 説明 |
+|------------|-----|------|
+| `revise_texts` | `bool` | `true` にするとテキスト修正を有効にする |
+
+### 6.4. リクエスト例
+
+```json
+{
+  "streaming_config": {
+    "encoding": "LINEAR16",
+    "sample_rate_hertz": 16000,
+    "language_code": 4,
+    "revise_texts": true
+  }
+}
+```
+
+### 6.5. レスポンス例
+
+音声認識が完了すると、まず `SPEECH_RECOGNIZED` が返ります。
+
+```json
+{
+  "request_id": "call-id-xxx",
+  "result_id": "result-id-zzz",
+  "event_type": "SPEECH_RECOGNIZED",
+  "result": {
+    "is_final": true,
+    "transcript": "コンチャいい天気っすね。"
+  }
+}
+```
+
+続けて修正結果が `TEXT_REVISED` で返ります。`result_id` は上記の認識結果と同じです。
+
+```json
+{
+  "request_id": "call-id-xxx",
+  "result_id": "result-id-zzz",
+  "event_type": "TEXT_REVISED",
+  "result": {
+    "transcript": "こんにちは。いい天気ですね。"
+  }
+}
+```
+
+`result.transcript` が修正後のテキストです。元の認識結果と対応づける場合は `result_id` を使ってください。
+
+
+### 6.6. 関連する proto 定義
+
+- `StreamRequest` … `audiobytes`, `streaming_config`
+- `StreamingConfig` … `revise_texts`
+- `StreamResponse` … `event_type`, `result`, `result_id`
+- `StreamResult` … `transcript`
+- `YYSpeechEventType` … `SPEECH_RECOGNIZED`, `TEXT_REVISED`
+
+詳細は `yysystem.proto` を参照してください。
+
+## 7. その他参考
 
 - [クイックスタート](QuickStart)
 - [API リファレンス](ApiReference)
