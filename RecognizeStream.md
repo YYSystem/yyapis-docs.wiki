@@ -311,8 +311,8 @@ StreamRequest {
 
 ```json
 {
-  "request_id": "call-id-xxx",
-  "result_id": "result-id-zzz",
+  "request_id": "6b8c9d0e-1f2a-4b3c-8d9e-001122334455",
+  "result_id": "7a6b5c4d-3e2f-41a0-b9c8-665544332211",
   "event_type": "SPEECH_RECOGNIZED",
   "result": {
     "is_final": true,
@@ -325,8 +325,8 @@ StreamRequest {
 
 ```json
 {
-  "request_id": "call-id-xxx",
-  "result_id": "result-id-zzz",
+  "request_id": "6b8c9d0e-1f2a-4b3c-8d9e-001122334455",
+  "result_id": "7a6b5c4d-3e2f-41a0-b9c8-665544332211",
   "event_type": "TEXT_REVISED",
   "result": {
     "transcript": "こんにちは。いい天気ですね。"
@@ -347,7 +347,109 @@ StreamRequest {
 
 詳細は `yysystem.proto` を参照してください。
 
-## 7. その他参考
+## 7. テキスト翻訳 （準備中）
+
+音声認識結果のテキストを、指定した言語へ翻訳する機能を利用できます。
+
+### 7.1. 前提
+
+- RecognizeStream は双方向ストリームです。クライアントは `StreamRequest` を送信し、サーバーは `StreamResponse` を返します。
+- 最初のメッセージで `streaming_config` を送り、続くメッセージで `audiobytes`（音声データ）を送る運用が一般的です。
+- 翻訳の結果は、音声認識結果（`event_type: SPEECH_RECOGNIZED`）の後に、別の `StreamResponse` として届きます。
+- **翻訳を実行するには、gRPC のメタデータに翻訳用キー `yyapis-translation-key` を付与する必要があります。** キーが検証できない場合、`enable_translation` 等を指定しても翻訳処理はスキップされ、`TEXT_TRANSLATED` は返りません（音声認識用の `yyapis-api-key` は従来どおり必要です）。
+
+### 7.2. 概要
+
+認識された発話テキストを `translate_to` で指定した各言語に翻訳し、`event_type: TEXT_TRANSLATED` で `result.translations` を返します。元の認識結果と対応づける場合は `result_id` を使ってください。
+
+翻訳元の言語は、認識の `language_code`（および自動検出時は検出結果）からサーバー側で対応する翻訳用言語コードにマップされます。
+
+### 7.3. リクエスト方法
+
+`StreamingConfig` に次を指定します。
+
+| フィールド | 型 | 説明 |
+|------------|-----|------|
+| `enable_translation` | `bool` | `true` にすると翻訳を有効にする意図を示す |
+| `translate_to` | `repeated string` | 翻訳先の言語コード（複数指定可） |
+
+ストリーム接続時に付与する **gRPC メタデータ** は次のとおりです（キー文字列は発行された API キーを設定してください）。
+
+| メタデータ名 | 説明 |
+|--------------|------|
+| `yyapis-api-key` | 音声認識用 API キー |
+| `yyapis-translation-key` | 翻訳機能用 API キー |
+
+`StreamingConfig` では、`enable_translation` を `true` にし、かつ `translate_to` に 1 つ以上の有効な言語コードを指定する必要があります。あわせて上表のメタデータを付与し、`yyapis-translation-key` がサーバーで検証できる必要があります。
+
+`translate_to` に渡せる文字列は、許可された言語コードに一致する必要があります。本 Wiki の「[2. 翻訳対応言語一覧](#2-翻訳対応言語一覧)」の値（例: `ja`, `en`, `zh`, `zh-TW`）がそのまま使えます。無効な値はリクエスト時にエラーになります。
+
+### 7.4. リクエスト例
+
+```json
+{
+  "streaming_config": {
+    "encoding": "LINEAR16",
+    "sample_rate_hertz": 16000,
+    "language_code": 4,
+    "translate_to": ["en", "zh"],
+    "enable_translation": true
+  }
+}
+```
+
+### 7.5. レスポンス例
+
+音声認識が完了すると、まず `SPEECH_RECOGNIZED` が返ります。
+
+```json
+{
+  "request_id": "d0e1f2a3-b4c5-46d7-a8f9-a0b1c2d3e4f5",
+  "result_id": "e9f8a7b6-c5d4-4e2f-9a0b-908070605040",
+  "event_type": "SPEECH_RECOGNIZED",
+  "result": {
+    "is_final": true,
+    "transcript": "こんにちは、今日はいい天気ですね。"
+  }
+}
+```
+
+続けて翻訳結果が `TEXT_TRANSLATED` で返ります。`result_id` は上記の認識結果と同じです。
+
+```json
+{
+  "request_id": "d0e1f2a3-b4c5-46d7-a8f9-a0b1c2d3e4f5",
+  "result_id": "e9f8a7b6-c5d4-4e2f-9a0b-908070605040",
+  "event_type": "TEXT_TRANSLATED",
+  "result": {
+    "translations": [
+      { "to": "en", "text": "Hello, it's nice weather today." },
+      { "to": "zh", "text": "你好，今天天气真不错。" }
+    ]
+  }
+}
+```
+
+`result.translations` は `TranslationResult` の配列で、各要素は `to`（言語コード）と `text`（翻訳文）を持ちます。
+
+翻訳に失敗した場合は、エラー用の `StreamResponse` が返ることがあります。
+
+### 7.6. テキスト修正と同時に使う場合
+
+`revise_texts` も有効にしている場合、修正と翻訳はサーバー内部で並列に実行されます。そのため **`TEXT_REVISED` と `TEXT_TRANSLATED` のどちらが先に届くかは保証されません。** いずれも `SPEECH_RECOGNIZED` の後に届き、同じ `result_id` で紐づきます。なお、翻訳の入力テキストはいずれも **認識直後の `transcript`**（`SPEECH_RECOGNIZED` と同じ文面）です。修正後の文面を翻訳するわけではありません。
+
+### 7.7. 関連する proto 定義
+
+- `StreamRequest` … `audiobytes`, `streaming_config`
+- `StreamingConfig` … `translate_to`, `enable_translation`
+- `StreamResponse` … `event_type`, `result`, `result_id`
+- `StreamResult` … `translations`
+- `TranslationResult` … `to`, `text`
+- `YYSpeechEventType` … `SPEECH_RECOGNIZED`, `TEXT_TRANSLATED`
+
+詳細は `yysystem.proto` を参照してください。
+
+## 8. その他参考
 
 - [クイックスタート](QuickStart)
 - [API リファレンス](ApiReference)
